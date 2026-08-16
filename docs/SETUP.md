@@ -144,7 +144,7 @@ Expected output:
 ## 4. Get the project
 
 ```bash
-git clone https://github.com/priyankabalaji-oss/ATL-AI-Threat-Lens.git
+git clone https://github.com/priyankazen11-jpg/ATL-AI-Threat-Lens.git
 cd ATL-AI-Threat-Lens
 ```
 

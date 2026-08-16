@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 If you find a security issue in ATL, please report it privately rather than opening a public
-issue. Use GitHub's [private vulnerability reporting](https://github.com/priyankabalaji-oss/ATL-AI-Threat-Lens/security/advisories/new)
+issue. Use GitHub's [private vulnerability reporting](https://github.com/priyankazen11-jpg/ATL-AI-Threat-Lens/security/advisories/new)
 on this repository.
 
 Please include reproduction steps and the impact you believe it has. You can expect an

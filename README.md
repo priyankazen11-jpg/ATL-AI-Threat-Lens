@@ -197,7 +197,7 @@ rule set in `classify_threat()` — for example, 15+ VirusTotal detections class
 ### 1. Clone and configure
 
 ```bash
-git clone https://github.com/priyankabalaji-oss/ATL-AI-Threat-Lens.git
+git clone https://github.com/priyankazen11-jpg/ATL-AI-Threat-Lens.git
 cd ATL-AI-Threat-Lens
 
 # Create your local env file from the template

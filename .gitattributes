@@ -1,0 +1,26 @@
+# Normalise line endings for text files, and never touch binaries.
+* text=auto eol=lf
+
+# Binary assets — must never be line-ending converted
+*.pkl   binary
+*.pdf   binary
+*.ico   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.woff  binary
+*.woff2 binary
+
+# Windows-only scripts need CRLF to run correctly
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Shell scripts must keep LF
+*.sh    text eol=lf
+
+# Lockfile — collapse diffs in review
+pnpm-lock.yaml -diff linguist-generated=true
+
+# Don't let vendored UI primitives skew language stats
+client/components/ui/** linguist-vendored=true

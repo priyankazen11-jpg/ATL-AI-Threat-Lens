@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: TypeScript + Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+  python:
+    name: Python ML Engine
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r python_engine/requirements.txt
+
+      - name: Verify models load and the app imports
+        working-directory: python_engine
+        run: python -c "import api; print('ML engine OK — models loaded')"
+
+      - name: Check for hardcoded secrets
+        run: |
+          if grep -nE '^\s*(VT_API_KEY|GOOGLE_SB_KEY|URLSCAN_KEY|ABUSEIPDB_KEY|IPQS_KEY)\s*=\s*["'"'"'][^"'"'"']' python_engine/api.py; then
+            echo "::error::Hardcoded API key detected in api.py — keys must come from the environment"
+            exit 1
+          fi
+          echo "No hardcoded API keys found"

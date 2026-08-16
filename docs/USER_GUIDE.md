@@ -307,10 +307,13 @@ Understanding where the tool stops is part of using it well.
 
 ## 12. FAQ
 
-**Why must I use Python 3.11 and not something newer?**
-The models are pickled scikit-learn objects. Unpickling re-imports the exact internal modules
-present at training time, and scikit-learn moved `_loss` in later versions. Python 3.12+ fails
-with `ModuleNotFoundError: No module named '_loss'`.
+**Why Python 3.11, and what causes the `_loss` error?**
+Python 3.11 is the supported, CI-tested runtime. The `ModuleNotFoundError: No module named
+'_loss'` error is a *separate* issue caused by **scikit-learn 1.9.0 or newer** — the models
+are pickled scikit-learn objects that re-import the modules present at training time, and
+1.9.0 removed the `_loss` path. `requirements.txt` pins `scikit-learn<1.9.0`, so installing
+via `pip install -r requirements.txt` avoids it. If you hit the error anyway, you likely have
+a newer scikit-learn installed — see [Setup troubleshooting](SETUP.md#10-troubleshooting).
 
 **Do I need all five API keys?**
 No. The ML model is local and always runs. Each missing key just makes that engine report

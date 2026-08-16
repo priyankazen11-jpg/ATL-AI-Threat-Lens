@@ -49,13 +49,17 @@ You will need three tools installed:
 ## 2. Install Python 3.11
 
 > [!WARNING]
-> **You must use Python 3.11 specifically.** Python 3.12, 3.13, and 3.14 will fail with
-> `ModuleNotFoundError: No module named '_loss'` when the ML models load.
+> **Use Python 3.11.** It is the supported and CI-tested runtime for this project.
 >
-> **Why:** the models in `python_engine/` are pickled scikit-learn objects. Unpickling
-> reconstructs them by importing the exact internal modules present at training time, and
-> scikit-learn relocated `_loss` in later releases. The fix is to match the Python version,
-> not to reinstall scikit-learn.
+> **Related but distinct:** the `ModuleNotFoundError: No module named '_loss'` error is
+> caused by **scikit-learn 1.9.0 or newer**, not by the Python version — it reproduces on
+> Python 3.11 too. The models in `python_engine/` are pickled scikit-learn objects that
+> unpickle by re-importing the modules present at training time, and 1.9.0 removed the
+> `_loss` path they reference.
+>
+> `requirements.txt` pins `scikit-learn<1.9.0` to prevent this. Install dependencies with
+> `pip install -r requirements.txt` (as this guide instructs) and you'll get a working
+> version automatically. **Don't install scikit-learn manually or loosen the pin.**
 
 ### 2.1 — Download
 
@@ -437,7 +441,7 @@ To stop: press `Ctrl + C` in each terminal.
 
 | Error | Cause | Fix |
 |---|---|---|
-| `ModuleNotFoundError: No module named '_loss'` | Wrong Python version | Use `py -3.11 api.py`, not `python api.py`. Verify with `py -3.11 --version` |
+| `ModuleNotFoundError: No module named '_loss'` | **scikit-learn 1.9.0+ installed** — it removed the module path the pickled models reference | Reinstall from the pinned requirements: `py -3.11 -m pip install -r requirements.txt --force-reinstall`. Confirm with `py -3.11 -c "import sklearn; print(sklearn.__version__)"` — it must be below `1.9.0`. Also make sure you're running `py -3.11`, not a different interpreter with its own packages |
 | `ModuleNotFoundError: No module named 'dotenv'` | Dependencies not installed | `py -3.11 -m pip install -r requirements.txt` |
 | `ModuleNotFoundError: flask_cors` | Partial install | `py -3.11 -m pip install -r requirements.txt` |
 | `'pip' is not recognized` | pip not on PATH in PowerShell | Use `py -3.11 -m pip` instead, or switch to `cmd` |

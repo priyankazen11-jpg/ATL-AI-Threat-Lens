@@ -178,20 +178,36 @@ unusual inputs — averaging two differently-biased learners is more stable than
 | Algorithms | GradientBoostingClassifier + RandomForestClassifier |
 | Accuracy | ~95% |
 
-### The Python 3.11 constraint
+### The `_loss` constraint
 
-Pickle stores references to the classes that created an object, and unpickling re-imports
-them by their original module path. These models were trained against a scikit-learn build
-whose loss functions lived at `sklearn._loss`, which later releases relocated. On Python
-3.12+, the resolvable version of scikit-learn no longer exposes that path and loading fails:
+Pickle does not store code. It stores *references* to the classes that produced an object,
+and unpickling re-imports them by their original module path. These models were trained
+against a scikit-learn build whose loss functions were reachable at a `_loss` module path
+that **scikit-learn 1.9.0 removed**. Load them under 1.9.0 and import fails immediately:
 
 ```
 ModuleNotFoundError: No module named '_loss'
 ```
 
-The fix is to match the runtime, not to reinstall scikit-learn — hence the hard requirement
-on **Python 3.11**. Retraining and re-exporting on a current scikit-learn would remove this
-constraint permanently, which is the reason it's on the roadmap.
+> [!IMPORTANT]
+> **The binding constraint is the scikit-learn version, not the Python version.** This is
+> worth stating plainly because the error is easy to misdiagnose — it reproduces on
+> Python 3.11 with scikit-learn 1.9.0, and disappears on the same Python with 1.8.0.
+
+`requirements.txt` therefore pins:
+
+```
+scikit-learn>=1.3.0,<1.9.0
+```
+
+Verified working on 1.8.0; verified broken on 1.9.0. Python 3.11 remains the supported and
+CI-tested runtime.
+
+Because the pin is a ceiling, it will age: eventually the project will be stuck on an
+unsupported scikit-learn. **Retraining and re-exporting the models on a current release is
+the only real fix**, which is why it sits on the roadmap rather than being deferred
+indefinitely. The CI job guards the pin by importing `api.py` on every push, so a careless
+loosening fails the build rather than reaching a user.
 
 ---
 
@@ -575,7 +591,8 @@ Documented deliberately — each is a real constraint, not an oversight.
 
 | Limitation | Impact | Path forward |
 |---|---|---|
-| **Python 3.11 pinned** | Won't run on 3.12+ | Retrain and re-export on current scikit-learn |
+| **scikit-learn pinned `<1.9.0`** | Blocks upgrades; the ceiling ages badly | Retrain and re-export the models on a current release |
+| **Python 3.11 is the tested runtime** | Newer versions unverified | Retrain, then validate on current Python |
 | **No persistence** | Scan history lost on refresh | Add a database layer |
 | **Demo-only authentication** | `localStorage` flag, no real auth | JWT/OAuth with a user store |
 | **Sequential API calls** | Scans take 5–30 s | Parallelise with `asyncio` / `concurrent.futures` |

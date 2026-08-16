@@ -16,9 +16,11 @@ On macOS/Linux use `python3.11` instead of `py -3.11`, or run `./start.sh`.
 On Windows you can also double-click `start.bat`.
 
 > [!IMPORTANT]
-> **Python 3.11 is required.** The `.pkl` models are pickled scikit-learn objects that
-> re-import `sklearn._loss` on load — a path that moved in later releases. Python 3.12+
-> fails with `ModuleNotFoundError: No module named '_loss'`.
+> **Python 3.11 is the supported runtime, and scikit-learn must stay below 1.9.**
+> The `.pkl` models are pickled scikit-learn objects that re-import a `_loss` module path
+> on load — a path scikit-learn 1.9.0 removed. A newer scikit-learn fails with
+> `ModuleNotFoundError: No module named '_loss'` **even on Python 3.11**.
+> `requirements.txt` pins `scikit-learn<1.9.0`; install from it and don't loosen the pin.
 
 ## API keys
 

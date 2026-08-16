@@ -17,9 +17,12 @@ in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — read it before making stru
 
 ## Hard constraints
 
-- **Python 3.11 only.** The `.pkl` models re-import `sklearn._loss` on unpickling, a path
-  that moved in later scikit-learn releases. Do not "fix" this by upgrading Python or
-  loosening the version — it breaks model loading.
+- **scikit-learn must stay `<1.9.0`.** The `.pkl` models re-import a `_loss` module path on
+  unpickling that scikit-learn 1.9.0 removed. Loosening the pin in `requirements.txt` breaks
+  model loading with `ModuleNotFoundError: No module named '_loss'` — verified broken on
+  1.9.0, working on 1.8.0. Note this is a **scikit-learn** constraint, not a Python one: it
+  reproduces on Python 3.11. Only retraining and re-exporting the models can lift it.
+- **Python 3.11** is the supported and CI-tested runtime.
 - **Never hardcode API keys.** All five threat intelligence keys come from environment
   variables via `python-dotenv`. `.env` is gitignored; `.env.example` holds blank
   placeholders only.

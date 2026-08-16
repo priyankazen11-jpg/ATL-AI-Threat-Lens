@@ -182,11 +182,17 @@ rule set in `classify_threat()` — for example, 15+ VirusTotal detections class
 | **pnpm** | Latest | JS package manager |
 
 > [!IMPORTANT]
-> **Python 3.11 is required.** Python 3.12+ will raise
-> `ModuleNotFoundError: No module named '_loss'` when loading the pickled scikit-learn models,
-> because the internal module layout changed after the models were trained.
-> Install it from [python.org/downloads/release/python-3119](https://www.python.org/downloads/release/python-3119/)
-> and always invoke it as `py -3.11` on Windows.
+> **Python 3.11 is the supported runtime, and scikit-learn must stay below 1.9.**
+>
+> The bundled `.pkl` models are unpickled by re-importing the modules present when they were
+> trained. scikit-learn 1.9.0 removed the `_loss` module path those pickles reference, so a
+> newer version fails at startup with `ModuleNotFoundError: No module named '_loss'`.
+> `requirements.txt` pins `scikit-learn<1.9.0` for exactly this reason — **don't loosen it**
+> without retraining the models.
+>
+> Install Python 3.11 from
+> [python.org/downloads/release/python-3119](https://www.python.org/downloads/release/python-3119/)
+> and invoke it as `py -3.11` on Windows.
 
 ### 1. Clone and configure
 
@@ -385,7 +391,8 @@ React Router 6 · TanStack Query · Recharts · Lucide Icons
 - [ ] Batch URL scanning via CSV upload
 - [ ] Exportable PDF scan reports
 - [ ] Browser extension for one-click link checking
-- [ ] Retrain the ensemble on a refreshed 2026 phishing corpus
+- [ ] Retrain the ensemble on a refreshed 2026 phishing corpus — this would also lift the
+      `scikit-learn<1.9.0` pin, which is a ceiling that will only get more awkward with time
 
 ---
 
